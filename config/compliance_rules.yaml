@@ -1,0 +1,171 @@
+"""Compliance Rules Configuration for STELLAR"""
+
+# HIPAA Compliance Rules
+hipaa_001:
+  id: "HIPAA_001"
+  name: "Unauthorized EHR Access"
+  regulation: "45 CFR § 164.308(a)(4) - Access Accountability"
+  category: "Access Control"
+  description: "Detect unauthorized access to patient Electronic Health Records"
+  severity_levels:
+    low: "Single unauthorized read access by internal staff"
+    medium: "Multiple accesses by single user to different patients"
+    high: "Access outside working hours or jurisdiction"
+    critical: "Bulk data export, modification, or external access"
+  detection_rules:
+    - type: "access_pattern_anomaly"
+      pattern: "accesses_per_hour > 100"
+      severity: "medium"
+    - type: "off_hours_access"
+      pattern: "access_time NOT IN working_hours"
+      severity: "high"
+    - type: "bulk_export"
+      pattern: "records_accessed > 1000"
+      severity: "critical"
+  escalation_action: "notify_compliance_officer"
+  escalation_threshold: "medium"
+  remediation:
+    - "Review user access logs"
+    - "Notify patient if data accessed"
+    - "Revoke unnecessary access privileges"
+  retention_period_years: 7
+
+hipaa_002:
+  id: "HIPAA_002"
+  name: "Data Breach Detection"
+  regulation: "45 CFR § 164.404 - Notification of Unsecured PHI"
+  category: "Data Security"
+  description: "Detect potential breaches of Protected Health Information (PHI)"
+  severity_levels:
+    critical: "Unencrypted PHI exposure detected"
+  escalation_action: "halt_processing_notify_dpo"
+  remediation:
+    - "Isolate affected systems"
+    - "Notify affected individuals within 60 days"
+    - "Notify HHS within 60 days"
+
+# DPDP Act Compliance Rules (India)
+dpdp_001:
+  id: "DPDP_001"
+  name: "Consent Violation - Unauthorized Processing"
+  regulation: "DPDP Act - Section 4: Purpose Limitation"
+  category: "Data Processing"
+  description: "Patient data processed without valid consent or outside consented purpose"
+  severity_levels:
+    high: "Personal data processed outside consented purpose"
+    critical: "Sensitive personal data (health, genetic) processed without authorization"
+  detection_rules:
+    - type: "purpose_mismatch"
+      pattern: "current_use NOT IN consented_purposes"
+      severity: "high"
+    - type: "sensitive_data_access"
+      pattern: "sensitive_fields accessed AND NoConsent"
+      severity: "critical"
+  escalation_action: "halt_processing_notify_dpo"
+  remediation:
+    - "Halt data processing immediately"
+    - "Notify Data Protection Officer (DPO)"
+    - "Seek explicit consent from individuals"
+
+dpdp_002:
+  id: "DPDP_002"
+  name: "Data Retention Violation"
+  regulation: "DPDP Act - Section 8: Storage Limitation"
+  description: "Personal data retained longer than necessary for stated purpose"
+  severity_levels:
+    medium: "Data retained past retention period"
+    critical: "Sensitive data retained without justification"
+  remediation:
+    - "Purge data per retention policy"
+    - "Document deletion in audit log"
+
+# DISHA Compliance Rules (Digital Information Security in Healthcare)
+disha_001:
+  id: "DISHA_001"
+  name: "EHR System Integrity Violation"
+  regulation: "DISHA Guidelines - Section 3: Data Integrity"
+  category: "System Integrity"
+  description: "Detect unauthorized modifications to clinical records"
+  severity_levels:
+    critical: "Clinical diagnosis modified after initial entry"
+  detection_rules:
+    - type: "record_modification"
+      pattern: "record_modified=true AND modifier_role NOT IN ['physician_author', 'authorized_editor']"
+      severity: "critical"
+  escalation_action: "notify_compliance_officer"
+  remediation:
+    - "Flag modification in audit log"
+    - "Notify clinical provider"
+    - "Request modification justification"
+
+disha_002:
+  id: "DISHA_002"
+  name: "System Availability Violation"
+  regulation: "DISHA Guidelines - Section 2: Availability"
+  description: "EHR system downtime exceeding acceptable threshold"
+  severity_levels:
+    high: "System downtime > 1 hour"
+    critical: "System downtime > 4 hours"
+  remediation:
+    - "Activate disaster recovery plan"
+    - "Notify users and patients"
+
+# NABH Compliance Rules
+nabh_001:
+  id: "NABH_001"
+  name: "Clinical Governance - Medication Safety"
+  regulation: "NABH Standards - Patient Safety"
+  category: "Clinical Governance"
+  description: "Detect potentially unsafe medication prescriptions"
+  severity_levels:
+    medium: "Drug interaction warning"
+    high: "Drug interaction contraindication"
+    critical: "Allergy contraindication detected"
+  detection_rules:
+    - type: "drug_interaction"
+      severity: "high"
+    - type: "allergy_check"
+      severity: "critical"
+    - type: "dosage_validation"
+      severity: "medium"
+  escalation_action: "notify_prescriber_halt_dispensing"
+  remediation:
+    - "Alert prescriber immediately"
+    - "Hold medication dispensing"
+    - "Request alternative medication"
+
+nabh_002:
+  id: "NABH_002"
+  name: "Infection Control Compliance"
+  regulation: "NABH Standards - Infection Control"
+  description: "Monitor infection control compliance and reporting"
+  severity_levels:
+    high: "Hygiene protocol violation detected"
+    critical: "Infection outbreak detected"
+  remediation:
+    - "Isolate affected area"
+    - "Notify infection control team"
+    - "Document in incident report"
+
+# Generic Compliance Rule Template
+# template:
+#   id: "RULE_XXX"
+#   name: "Rule Name"
+#   regulation: "Regulation Reference"
+#   category: "Category"
+#   description: "Detailed description"
+#   severity_levels:
+#     low: "Description"
+#     medium: "Description"
+#     high: "Description"
+#     critical: "Description"
+#   detection_rules:
+#     - type: "detection type"
+#       pattern: "detection pattern"
+#       severity: "resulting severity"
+#   escalation_action: "escalation action type"
+#   escalation_threshold: "severity level"
+#   remediation:
+#     - "Remediation step 1"
+#     - "Remediation step 2"
+#   retention_period_years: 7

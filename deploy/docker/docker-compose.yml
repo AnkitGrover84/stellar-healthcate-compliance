@@ -1,0 +1,59 @@
+# Docker Compose file for local STELLAR development
+
+version: '3.9'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: stellar-postgres
+    environment:
+      POSTGRES_USER: stellar_user
+      POSTGRES_PASSWORD: stellar_password
+      POSTGRES_DB: stellar_healthcare
+    ports:
+      - "5432:5432"
+    volumes:
+      - stellar_postgres_data:/var/lib/postgresql/data
+      - ./deploy/docker/init_db.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stellar_user -d stellar_healthcare"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - stellar_network
+
+  # STELLAR Application
+  stellar:
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile
+    container_name: stellar-app
+    environment:
+      ENV: development
+      DEBUG: "true"
+      LOG_LEVEL: INFO
+      DATABASE_URL: postgresql://stellar_user:stellar_password@postgres:5432/stellar_healthcare
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY}
+      FAISS_INDEX_PATH: /app/data/faiss_indices/compliance_policies.faiss
+      API_HOST: 0.0.0.0
+      API_PORT: 8000
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./src/stellar:/app/stellar
+      - ./data:/app/data
+      - ./config:/app/config
+    networks:
+      - stellar_network
+
+volumes:
+  stellar_postgres_data:
+
+networks:
+  stellar_network:
+    driver: bridge

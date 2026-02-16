@@ -1,0 +1,87 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stellar-healthcare-compliance"
+version = "0.1.0"
+description = "STELLAR: Multi-Agent Healthcare Compliance Tracker on AIKosh Platform"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [
+    {name = "STELLAR Team", email = "stellar@example.com"}
+]
+keywords = ["healthcare", "compliance", "agents", "langgraph", "gemini"]
+
+dependencies = [
+    # Core Agent Framework
+    "langgraph>=0.0.30",
+    "langchain>=0.1.0",
+    "langchain-core>=0.1.0",
+    "langchain-google-genai>=0.0.1",
+    "google-generativeai>=0.3.0",
+    
+    # Data Processing & Schema
+    "pydantic>=2.0.0",
+    "pydantic-settings>=2.0.0",
+    
+    # Database
+    "psycopg2-binary>=2.9.0",
+    "sqlalchemy>=2.0.0",
+    
+    # RAG & Vector Search (Open Source)
+    "faiss-cpu>=1.7.4",
+    "sentence-transformers>=2.2.0",
+    
+    # Utilities
+    "python-dotenv>=1.0.0",
+    "pyyaml>=6.0",
+    "requests>=2.31.0",
+    
+    # Logging & Monitoring
+    "python-json-logger>=2.0.7",
+    
+    # API & CLI
+    "fastapi>=0.104.0",
+    "uvicorn>=0.24.0",
+    "click>=8.1.0",
+    "typer>=0.9.0",
+    
+    # Testing (optional, but listed)
+    "pytest>=7.4.0",
+    "pytest-asyncio>=0.21.0",
+    "pytest-cov>=4.1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-asyncio>=0.21.0",
+    "pytest-cov>=4.1.0",
+    "black>=23.0.0",
+    "isort>=5.12.0",
+    "flake8>=6.0.0",
+    "mypy>=1.0.0",
+    "pre-commit>=3.0.0",
+]
+
+[project.scripts]
+stellar = "stellar.cli:app"
+
+[tool.setuptools]
+packages = ["stellar"]
+package-dir = {"" = "src"}
+
+[tool.black]
+line-length = 100
+target-version = ["py310"]
+
+[tool.isort]
+profile = "black"
+line_length = 100
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+asyncio_mode = "auto"
